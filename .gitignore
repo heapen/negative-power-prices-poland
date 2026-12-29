@@ -1,0 +1,13 @@
+# Data that can be rebuilt with pipeline.py
+data/raw/
+project.db
+plots/
+
+# Python
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+
+# Archives
+*.zip
