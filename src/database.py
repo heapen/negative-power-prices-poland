@@ -111,18 +111,25 @@ ORDER BY date, hour
 
 def create_database() -> None:
     """Create the tables and fill them with the clean CSV files."""
+    # Read the files before connecting: sqlite3.connect creates an empty
+    # project.db, and it would stay there if a CSV file is missing.
+    # Parent tables go first because of the foreign keys.
+    tables = {name: pd.read_csv(CLEAN_DIR / f"{name}.csv")
+              for name in ("days", "prices", "grid")}
+
     with closing(sqlite3.connect(DB_PATH)) as conn:
         conn.execute("PRAGMA foreign_keys = ON")
         conn.executescript(SCHEMA)
-        # Parent tables go first because of the foreign keys
-        for table in ("days", "prices", "grid"):
-            df = pd.read_csv(CLEAN_DIR / f"{table}.csv")
-            df.to_sql(table, conn, if_exists="append", index=False)
-            logger.info("Table %s: %d rows loaded", table, len(df))
+        for name, df in tables.items():
+            df.to_sql(name, conn, if_exists="append", index=False)
+            logger.info("Table %s: %d rows loaded", name, len(df))
         conn.commit()
 
 
 def run_query(query: str, params: tuple = ()) -> pd.DataFrame:
     """Run a SELECT query and return the result as a DataFrame."""
+    if not DB_PATH.exists():
+        raise FileNotFoundError(
+            "No database. Run: python pipeline.py clean database")
     with closing(sqlite3.connect(DB_PATH)) as conn:
         return pd.read_sql_query(query, conn, params=params)
