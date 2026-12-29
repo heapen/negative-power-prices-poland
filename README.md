@@ -5,7 +5,7 @@ On sunny days Poland produces more solar energy than it can use. The market pric
 1. **When** do negative prices happen?
 2. **How much can a household save** by using energy at a better hour?
 
-**Live app:** PASTE_YOUR_STREAMLIT_LINK_HERE
+**Live app:** https://negative-power-prices-poland.streamlit.app
 
 ## Main results (July 2024 - December 2026)
 
